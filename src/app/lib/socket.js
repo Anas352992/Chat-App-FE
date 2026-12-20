@@ -5,7 +5,7 @@ let socket = null;
 export const connectSocket = () => {
   if (socket) return socket;
 
-  socket = io(process.env.NEXT_PUBLIC_API_URL, {
+  socket = io(process.env.NEXT_PUBLIC_SOCKET_URL, {
     auth: (cb) => cb({ token: localStorage.getItem("token") }),
   });
 
