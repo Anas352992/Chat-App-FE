@@ -8,6 +8,15 @@ export const connectSocket = () => {
   socket = io(process.env.NEXT_PUBLIC_API_URL, {
     auth: (cb) => cb({ token: localStorage.getItem("token") }),
   });
+
+  socket.on("connect", () => console.log("SOCKET CONNECTED", socket.id));
+  socket.on("connect_error", (err) =>
+    console.log("SOCKET ERROR:", err.message),
+  );
+  socket.on("disconnect", (reason) =>
+    console.log("SOCKET DISCONNECTED:", reason),
+  );
+
   return socket;
 };
 
