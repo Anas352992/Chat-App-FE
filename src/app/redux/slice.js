@@ -24,6 +24,20 @@ export const loginUser = createAsyncThunk(
       const res = await axios.post(`${BASE}/auth/login`, credentials);
       return res.data;
     } catch (err) {
+      // not verified yet: the login page shows the code screen
+      if (err.response?.data?.needsVerification) return err.response.data;
+      return thunkAPI.rejectWithValue(getErr(err));
+    }
+  },
+);
+
+export const verifyEmail = createAsyncThunk(
+  "auth/verifyEmail",
+  async (data, thunkAPI) => {
+    try {
+      const res = await axios.post(`${BASE}/auth/verify-email`, data);
+      return res.data;
+    } catch (err) {
       return thunkAPI.rejectWithValue(getErr(err));
     }
   },
@@ -72,10 +86,9 @@ const authSlice = createSlice({
       .addCase(signupUser.pending, (s) => {
         s.isAuthLoading = true;
       })
-      .addCase(signupUser.fulfilled, (s, a) => {
+      .addCase(signupUser.fulfilled, (s) => {
+        // no token yet, the email has to be verified first
         s.isAuthLoading = false;
-        setUser(s, a);
-        localStorage.setItem("token", a.payload.token);
       })
       .addCase(signupUser.rejected, (s) => {
         s.isAuthLoading = false;
@@ -86,10 +99,23 @@ const authSlice = createSlice({
       })
       .addCase(loginUser.fulfilled, (s, a) => {
         s.isAuthLoading = false;
+        if (a.payload.needsVerification) return;
         setUser(s, a);
         localStorage.setItem("token", a.payload.token);
       })
       .addCase(loginUser.rejected, (s) => {
+        s.isAuthLoading = false;
+      })
+
+      .addCase(verifyEmail.pending, (s) => {
+        s.isAuthLoading = true;
+      })
+      .addCase(verifyEmail.fulfilled, (s, a) => {
+        s.isAuthLoading = false;
+        setUser(s, a);
+        localStorage.setItem("token", a.payload.token);
+      })
+      .addCase(verifyEmail.rejected, (s) => {
         s.isAuthLoading = false;
       })
 

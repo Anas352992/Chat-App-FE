@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useRouter } from "next/navigation";
 import { loginUser, signupUser } from "../redux/slice";
+import VerifyCode from "./VerifyCode";
 
 export default function AuthPage() {
   const router = useRouter();
@@ -12,6 +13,7 @@ export default function AuthPage() {
 
   const [isSignUp, setIsSignUp] = useState(false);
   const [serverError, setServerError] = useState("");
+  const [pendingUser, setPendingUser] = useState("");
 
   const [formData, setFormData] = useState({
     username: "",
@@ -105,6 +107,11 @@ export default function AuthPage() {
     setServerError("");
   };
 
+  const enterApp = () => {
+    document.cookie = "isLoggedIn=true; path=/; max-age=86400";
+    router.replace("/Main-Screen");
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -137,8 +144,11 @@ export default function AuthPage() {
     const result = await dispatch(thunk(payload));
 
     if (thunk.fulfilled.match(result)) {
-      document.cookie = "isLoggedIn=true; path=/; max-age=86400";
-      router.replace("/Main-Screen");
+      if (result.payload.needsVerification) {
+        setPendingUser(result.payload.userName);
+      } else {
+        enterApp();
+      }
     } else {
       setServerError(result.payload || "Something went wrong");
     }
@@ -150,6 +160,16 @@ export default function AuthPage() {
         ? "border-red-500 focus:ring-red-200 bg-red-50/30"
         : "border-gray-300 focus:border-purple-600 focus:ring-purple-200"
     }`;
+
+  if (pendingUser) {
+    return (
+      <VerifyCode
+        userName={pendingUser}
+        onVerified={enterApp}
+        onBack={() => setPendingUser("")}
+      />
+    );
+  }
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-purple-700 p-4 sm:p-6 lg:p-8">

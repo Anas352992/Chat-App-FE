@@ -662,3 +662,8 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+.composer-blocked {
+  justify-content: center;
+  color: #6b7280;
+  font-size: 14px;
+}
